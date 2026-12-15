@@ -1,0 +1,77 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+app = FastAPI(title="ChronoGraph API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class ChatRequest(BaseModel):
+    question: str
+    conversation_id: str | None = None
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/api/chat")
+def chat(req: ChatRequest):
+    return {
+        "conversation_id": "c1",
+        "answer": "Sales dropped 18% in March 2024. A price increase on Rice 5kg and a supplier delay caused stock-outs [S1][S2].",
+        "timeline": [
+            {
+                "date": "2024-02-20",
+                "title": "Price increase on Rice 5kg",
+                "type": "price_change",
+                "description": "Price raised from 280 to 320.",
+                "source_ids": ["S1"],
+            },
+            {
+                "date": "2024-03-05",
+                "title": "Supplier delay",
+                "type": "supplier_delay",
+                "description": "Shipment from Supplier A arrived 10 days late.",
+                "source_ids": ["S2"],
+            },
+        ],
+        "graph": {
+            "nodes": [
+                {"id": "n1", "label": "Rice 5kg", "type": "product"},
+                {"id": "n2", "label": "Price increase", "type": "event"},
+                {"id": "n3", "label": "Supplier A", "type": "supplier"},
+            ],
+            "edges": [
+                {"id": "e1", "source": "n2", "target": "n1", "relation": "AFFECTED", "date": "2024-02-20"},
+                {"id": "e2", "source": "n3", "target": "n1", "relation": "SUPPLIES", "date": "2024-03-05"},
+            ],
+        },
+        "sources": [
+            {
+                "id": "S1",
+                "type": "event",
+                "title": "Price change record",
+                "date": "2024-02-20",
+                "snippet": "Rice 5kg price updated from 280 to 320.",
+                "file": "events.csv",
+                "row": 12,
+            },
+            {
+                "id": "S2",
+                "type": "event",
+                "title": "Supplier delay record",
+                "date": "2024-03-05",
+                "snippet": "Supplier A shipment delayed by 10 days.",
+                "file": "events.csv",
+                "row": 27,
+            },
+        ],
+    }
