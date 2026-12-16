@@ -1,3 +1,4 @@
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -73,5 +74,44 @@ def chat(req: ChatRequest):
                 "file": "events.csv",
                 "row": 27,
             },
+        ],
+    }
+    from pathlib import Path
+
+import pandas as pd
+from fastapi import Query
+
+DATA_DIR = Path(__file__).parent / "data"
+
+
+@app.get("/api/analytics")
+def analytics(
+    from_month: str | None = Query(None, alias="from"),
+    to_month: str | None = Query(None, alias="to"),
+):
+    sales = pd.read_csv(DATA_DIR / "sales.csv")
+    if from_month:
+        sales = sales[sales["month"] >= from_month]
+    if to_month:
+        sales = sales[sales["month"] <= to_month]
+
+    monthly = (
+        sales.groupby("month")
+        .agg(total_sales=("revenue", "sum"), units=("units_sold", "sum"))
+        .reset_index()
+    )
+    top = (
+        sales.groupby("product")["revenue"]
+        .sum()
+        .sort_values(ascending=False)
+        .reset_index()
+    )
+    return {
+        "monthly_sales": [
+            {"month": r.month, "total_sales": int(r.total_sales), "units": int(r.units)}
+            for r in monthly.itertuples()
+        ],
+        "top_products": [
+            {"name": r.product, "sales": int(r.revenue)} for r in top.itertuples()
         ],
     }
