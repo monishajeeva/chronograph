@@ -1,0 +1,13 @@
+id,date,type,product,supplier,title,description
+1,2026-01-10,promotion,Rice 5kg,,New Year Offer,10% discount on Rice 5kg for the New Year week.
+2,2026-01-25,complaint,Cooking Oil 1L,,Packaging complaint,Customers reported leaking Cooking Oil 1L bottles.
+3,2026-02-05,promotion,Sugar 1kg,,Valentine Sale,Combo discount on sugar and chocolates.
+4,2026-02-20,price_change,Rice 5kg,Supplier A,Rice price increase,Price raised from 280 to 320 after supplier cost increase.
+5,2026-02-28,complaint,Rice 5kg,,Price complaints,Customers complained about the Rice 5kg price hike.
+6,2026-03-05,supplier_delay,Rice 5kg,Supplier A,Shipment delayed,Shipment from Supplier A arrived 10 days late.
+7,2026-03-08,stock_out,Rice 5kg,Supplier A,Rice stock-out,Rice 5kg out of stock in 6 stores for 8 days.
+8,2026-03-12,stock_out,Cooking Oil 1L,Supplier B,Oil stock-out,Cooking Oil 1L out of stock in 3 stores for 5 days.
+9,2026-03-18,complaint,Rice 5kg,,Availability complaints,Customers complained that Rice 5kg was not available.
+10,2026-04-02,promotion,Rice 5kg,,Restock Offer,Restock discount to win customers back after the stock-out.
+11,2026-04-15,price_change,Cooking Oil 1L,Supplier B,Oil price decrease,Price reduced from 190 to 175 after supplier contract change.
+12,2026-05-01,promotion,Sugar 1kg,,Summer Offer,Buy 2 get 1 free on Sugar 1kg.
