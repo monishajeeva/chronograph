@@ -115,3 +115,39 @@ def analytics(
             {"name": r.product, "sales": int(r.revenue)} for r in top.itertuples()
         ],
     }
+@app.get("/api/events")
+def events(
+    type: str | None = None,
+    product: str | None = None,
+    from_date: str | None = Query(None, alias="from"),
+    to_date: str | None = Query(None, alias="to"),
+):
+    df = pd.read_csv(DATA_DIR / "events.csv").fillna("")
+    if type:
+        df = df[df["type"] == type]
+    if product:
+        df = df[df["product"] == product]
+    if from_date:
+        df = df[df["date"] >= from_date]
+    if to_date:
+        df = df[df["date"] <= to_date]
+    return {"events": df.to_dict(orient="records")}
+
+
+@app.get("/api/sources")
+def sources():
+    df = pd.read_csv(DATA_DIR / "events.csv").fillna("")
+    return {
+        "sources": [
+            {
+                "id": f"S{r.id}",
+                "type": "event",
+                "title": r.title,
+                "date": r.date,
+                "snippet": r.description,
+                "file": "events.csv",
+                "row": int(r.id) + 1,
+            }
+            for r in df.itertuples()
+        ]
+    }
