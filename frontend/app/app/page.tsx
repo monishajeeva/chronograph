@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 const stats = [
   { title: "Total Revenue", value: "₹12,45,000", change: "+12.5%", icon: "₹" },
   { title: "Total Orders", value: "2,840", change: "+8.2%", icon: "▤" },
@@ -13,6 +16,25 @@ const events = [
 ];
 
 export default function Home() {
+const [analytics, setAnalytics] = useState<any>(null);
+const [apiEvents, setApiEvents] = useState<any[]>([]);
+useEffect(() => {
+  fetch("http://127.0.0.1:8000/api/analytics")
+    .then((res) => res.json())
+    .then((data) => {
+      setAnalytics(data);
+      console.log("Analytics Data:", data);
+    })
+    .catch((error) => console.error(error));
+    fetch("http://127.0.0.1:8000/api/events")
+  .then((res) => res.json())
+  .then((data) => {
+    setApiEvents(data.events || []);
+    console.log("Events Data:", data);
+  })
+  .catch((error) => console.error(error));
+}, []);
+
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900 md:flex">
       <aside className="w-full bg-slate-950 p-6 text-white md:min-h-screen md:w-64">
@@ -52,7 +74,13 @@ export default function Home() {
                 <p className="text-sm text-slate-500">{item.title}</p>
                 <span className="rounded-lg bg-cyan-50 px-3 py-2 font-bold text-cyan-700">{item.icon}</span>
               </div>
-              <h3 className="mt-5 text-2xl font-bold">{item.value}</h3>
+              <h3 className="mt-5 text-2xl font-bold">
+  {item.title === "Total Revenue"
+    ? `₹${(analytics?.monthly_sales?.reduce((sum: number, m: any) => sum + m.total_sales, 0) ?? 0).toLocaleString("en-IN")}`
+    : item.title === "Total Orders"
+    ? (analytics?.monthly_sales?.reduce((sum: number, m: any) => sum + m.units, 0) ?? 0).toLocaleString("en-IN")
+    : item.value}
+</h3>
               <p className="mt-2 text-xs text-slate-500">{item.change}</p>
             </div>
           ))}
@@ -63,11 +91,24 @@ export default function Home() {
             <h3 className="text-lg font-bold">Sales Performance</h3>
             <p className="mt-1 text-sm text-slate-500">Illustrative monthly revenue data</p>
             <div className="mt-8 flex h-52 items-end justify-around gap-3 border-b border-slate-200 px-2">
-              {[45, 65, 52, 80, 60, 92, 72, 100, 75, 88, 65, 95].map((height, i) => (
-                <div key={i} className="flex h-full flex-1 items-end">
-                  <div className="w-full rounded-t-md bg-cyan-500 hover:bg-cyan-700" style={{ height: `${height}%` }} />
-                </div>
-              ))}
+              {(analytics?.monthly_sales || []).map((item: any, i: number) => {
+  const maxSales = Math.max(
+    ...(analytics?.monthly_sales || []).map((x: any) => x.total_sales),
+    1
+  );
+
+  const height = (item.total_sales / maxSales) * 100;
+
+  return (
+    <div key={i} className="flex h-full flex-1 items-end">
+      <div
+        className="w-full rounded-t-md bg-cyan-500 hover:bg-cyan-700"
+        style={{ height: `${height}%` }}
+        title={`${item.month}: ₹${item.total_sales.toLocaleString("en-IN")}`}
+      />
+    </div>
+  );
+})}
             </div>
             <div className="mt-3 flex justify-between text-xs text-slate-400">
               <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span>
@@ -89,6 +130,30 @@ export default function Home() {
         </div>
 
         <div className="mt-8 rounded-2xl border bg-white p-6 shadow-sm">
+  <h3 className="text-lg font-bold">Top Products</h3>
+  <p className="mt-1 text-sm text-slate-500">
+    Best-selling products by revenue
+  </p>
+
+  <div className="mt-5 space-y-4">
+    {(analytics?.top_products || []).map((product: any, i: number) => (
+      <div
+        key={product.name}
+        className="flex items-center justify-between rounded-lg bg-slate-50 p-4"
+      >
+        <div className="flex items-center gap-3">
+          <span className="font-bold text-cyan-600">{i + 1}.</span>
+          <span className="font-medium">{product.name}</span>
+        </div>
+
+        <span className="font-bold text-slate-800">
+          ₹{product.sales.toLocaleString("en-IN")}
+        </span>
+      </div>
+    ))}
+  </div>
+</div>
+        <div className="mt-8 rounded-2xl border bg-white p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-lg font-bold">Historical Business Events</h3>
@@ -98,7 +163,7 @@ export default function Home() {
           </div>
 
           <div className="mt-6 space-y-5">
-            {events.map((event) => (
+            {apiEvents.map((event) => (
               <div key={event.title} className="flex gap-4 border-b border-slate-100 pb-5 last:border-0">
                 <div className="mt-1 h-3 w-3 shrink-0 rounded-full bg-cyan-500" />
                 <div className="flex-1">
