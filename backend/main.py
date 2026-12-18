@@ -151,3 +151,55 @@ def sources():
             for r in df.itertuples()
         ]
     }
+@app.get("/api/graph")
+def graph(
+    product: str | None = None,
+    from_date: str | None = Query(None, alias="from"),
+    to_date: str | None = Query(None, alias="to"),
+):
+    df = pd.read_csv(DATA_DIR / "events.csv").fillna("")
+    if product:
+        df = df[df["product"] == product]
+    if from_date:
+        df = df[df["date"] >= from_date]
+    if to_date:
+        df = df[df["date"] <= to_date]
+
+    nodes = {}
+    edges = []
+
+    for r in df.itertuples():
+        event_id = f"event_{r.id}"
+        nodes[event_id] = {
+            "id": event_id,
+            "label": r.title,
+            "type": "event",
+            "event_type": r.type,
+            "date": r.date,
+        }
+        if r.product:
+            product_id = "product_" + r.product.replace(" ", "_")
+            nodes[product_id] = {"id": product_id, "label": r.product, "type": "product"}
+            edges.append(
+                {
+                    "id": f"e{r.id}_product",
+                    "source": event_id,
+                    "target": product_id,
+                    "relation": "AFFECTED",
+                    "date": r.date,
+                }
+            )
+            if r.supplier:
+                supplier_id = "supplier_" + r.supplier.replace(" ", "_")
+                nodes[supplier_id] = {"id": supplier_id, "label": r.supplier, "type": "supplier"}
+                edges.append(
+                    {
+                        "id": f"e{r.id}_supplier",
+                        "source": supplier_id,
+                        "target": product_id,
+                        "relation": "SUPPLIES",
+                        "date": r.date,
+                    }
+                )
+
+    return {"nodes": list(nodes.values()), "edges": edges}
