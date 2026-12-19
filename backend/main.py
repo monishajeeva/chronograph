@@ -203,3 +203,71 @@ def graph(
                 )
 
     return {"nodes": list(nodes.values()), "edges": edges}
+@app.get("/api/explain")
+def explain(month: str = "2026-03"):
+    sales = pd.read_csv(DATA_DIR / "sales.csv")
+    events_df = pd.read_csv(DATA_DIR / "events.csv").fillna("")
+
+    months = sorted(sales["month"].unique())
+    if month not in months or months.index(month) == 0:
+        return {"error": "Choose a month that has a previous month in the data."}
+    prev = months[months.index(month) - 1]
+
+    prev_total = int(sales[sales["month"] == prev]["revenue"].sum())
+    this_total = int(sales[sales["month"] == month]["revenue"].sum())
+    change = round((this_total - prev_total) / prev_total * 100, 1)
+
+    product_changes = []
+    for name in sales["product"].unique():
+        a = sales[(sales["month"] == prev) & (sales["product"] == name)]["revenue"].sum()
+        b = sales[(sales["month"] == month) & (sales["product"] == name)]["revenue"].sum()
+        product_changes.append((name, int(b - a)))
+    product_changes.sort(key=lambda x: x[1])
+    product, product_change = product_changes[0]
+
+    direction = "dropped" if change < 0 else "rose"
+    answer = (
+        f"Sales {direction} {abs(change)}% in {month} compared with {prev} "
+        f"({prev_total} to {this_total})."
+    )
+
+    timeline = []
+    sources = []
+    if product_change < 0:
+        related = events_df[
+            (events_df["product"] == product)
+            & (events_df["date"] >= f"{prev}-15")
+            & (events_df["date"] <= f"{month}-31")
+        ]
+        for r in related.itertuples():
+            timeline.append(
+                {
+                    "date": r.date,
+                    "title": r.title,
+                    "type": r.type,
+                    "description": r.description,
+                    "source_ids": [f"S{r.id}"],
+                }
+            )
+            sources.append(
+                {
+                    "id": f"S{r.id}",
+                    "type": "event",
+                    "title": r.title,
+                    "date": r.date,
+                    "snippet": r.description,
+                    "file": "events.csv",
+                    "row": int(r.id) + 1,
+                }
+            )
+        answer += f" The biggest drop was {product} ({product_change})."
+        if sources:
+            cites = "".join(f"[{s['id']}]" for s in sources)
+            answer += f" Related events: {cites}."
+
+    return {
+        "month": month,
+        "answer": answer,
+        "timeline": timeline,
+        "sources": sources,
+    }
