@@ -176,6 +176,11 @@ useEffect(() => {
                 </div>
               </div>
             ))}
+          {apiEvents.length === 0 && (
+  <p className="text-sm text-slate-500 text-center py-4">
+    No historical business events available.
+  </p>
+)}
           </div>
         </div>
 
