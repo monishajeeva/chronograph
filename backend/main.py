@@ -23,7 +23,7 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/api/chat")
+@app.post("/api/chat-sample")
 def chat(req: ChatRequest):
     return {
         "conversation_id": "c1",
@@ -271,3 +271,52 @@ def explain(month: str = "2026-03"):
         "timeline": timeline,
         "sources": sources,
     }
+
+    MONTHS = {
+    "january": "2026-01",
+    "february": "2026-02",
+    "march": "2026-03",
+    "april": "2026-04",
+    "may": "2026-05",
+}
+
+
+@app.post("/api/chat")
+def chat_real(req: ChatRequest):
+    q = req.question.lower()
+    month = "2026-03"
+    for name, value in MONTHS.items():
+        if name in q:
+            month = value
+
+    result = explain(month)
+    if "error" in result:
+        return {
+            "conversation_id": req.conversation_id or "c1",
+            "answer": result["error"],
+            "timeline": [],
+            "graph": {"nodes": [], "edges": []},
+            "sources": [],
+        }
+
+    dates = [t["date"] for t in result["timeline"]]
+    g = graph(
+        product=None,
+        from_date=min(dates) if dates else None,
+        to_date=max(dates) if dates else None,
+    )
+    return {
+        "conversation_id": req.conversation_id or "c1",
+        "answer": result["answer"],
+        "timeline": result["timeline"],
+        "graph": g,
+        "sources": result["sources"],
+    }
+
+MONTHS = {
+    "january": "2026-01",
+    "february": "2026-02",
+    "march": "2026-03",
+    "april": "2026-04",
+    "may": "2026-05",
+}
