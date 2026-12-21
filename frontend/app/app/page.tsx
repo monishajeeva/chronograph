@@ -164,8 +164,8 @@ useEffect(() => {
 
           <div className="mt-6 space-y-5">
             {apiEvents.map((event) => (
-              <div key={event.title} className="flex gap-4 border-b border-slate-100 pb-5 last:border-0">
-                <div className="mt-1 h-3 w-3 shrink-0 rounded-full bg-cyan-500" />
+  <div key={event.title} className="flex gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md">
+    <div className="mt-1 h-3 w-3 shrink-0 rounded-full bg-cyan-500" />
                 <div className="flex-1">
                   <div className="flex flex-wrap justify-between gap-2">
                     <h4 className="font-semibold">{event.title}</h4>
