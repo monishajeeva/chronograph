@@ -320,3 +320,25 @@ MONTHS = {
     "april": "2026-04",
     "may": "2026-05",
 }
+@app.get("/api/summary")
+def summary():
+    sales = pd.read_csv(DATA_DIR / "sales.csv")
+    events_df = pd.read_csv(DATA_DIR / "events.csv").fillna("")
+
+    months = sorted(sales["month"].unique())
+    latest = months[-1]
+    prev = months[-2]
+
+    latest_rev = int(sales[sales["month"] == latest]["revenue"].sum())
+    prev_rev = int(sales[sales["month"] == prev]["revenue"].sum())
+    change = round((latest_rev - prev_rev) / prev_rev * 100, 1)
+
+    return {
+        "total_revenue": int(sales["revenue"].sum()),
+        "total_units": int(sales["units_sold"].sum()),
+        "active_products": int(sales["product"].nunique()),
+        "inventory_alerts": int((events_df["type"] == "stock_out").sum()),
+        "latest_month": latest,
+        "latest_month_revenue": latest_rev,
+        "change_vs_previous_month": change,
+    }
