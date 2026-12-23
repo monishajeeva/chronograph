@@ -342,3 +342,25 @@ def summary():
         "latest_month_revenue": latest_rev,
         "change_vs_previous_month": change,
     }
+@app.get("/api/products")
+def products():
+    sales = pd.read_csv(DATA_DIR / "sales.csv")
+    events_df = pd.read_csv(DATA_DIR / "events.csv").fillna("")
+
+    result = []
+    for name, group in sales.groupby("product"):
+        by_month = group.sort_values("month")
+        best = by_month.loc[by_month["revenue"].idxmax()]
+        worst = by_month.loc[by_month["revenue"].idxmin()]
+        result.append(
+            {
+                "name": name,
+                "total_revenue": int(group["revenue"].sum()),
+                "total_units": int(group["units_sold"].sum()),
+                "best_month": best["month"],
+                "lowest_month": worst["month"],
+                "event_count": int((events_df["product"] == name).sum()),
+            }
+        )
+    result.sort(key=lambda x: x["total_revenue"], reverse=True)
+    return {"products": result}
