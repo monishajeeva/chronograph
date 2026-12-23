@@ -18,6 +18,7 @@ const events = [
 export default function Home() {
 const [analytics, setAnalytics] = useState<any>(null);
 const [apiEvents, setApiEvents] = useState<any[]>([]);
+const [activeTab, setActiveTab] = useState("Overview");
 useEffect(() => {
   fetch("http://127.0.0.1:8000/api/analytics")
     .then((res) => res.json())
@@ -42,13 +43,27 @@ useEffect(() => {
         <p className="mt-2 text-xs text-slate-400">RETAIL INTELLIGENCE</p>
 
         <nav className="mt-10 space-y-3">
-          <div className="rounded-lg bg-cyan-500 px-4 py-3 font-medium text-slate-950">▦ Overview</div>
-          <div className="px-4 py-3 text-slate-300">▤ Sales Analytics</div>
-          <div className="px-4 py-3 text-slate-300">◷ Historical Timeline</div>
-          <div className="px-4 py-3 text-slate-300">◎ Knowledge Graph</div>
-          <div className="px-4 py-3 text-slate-300">✧ AI Assistant</div>
-          <div className="px-4 py-3 text-slate-300">▧ Sources</div>
-        </nav>
+  {[
+    "Overview",
+    "Sales Analytics",
+    "Historical Timeline",
+    "Knowledge Graph",
+    "AI Assistant",
+    "Sources",
+  ].map((item) => (
+    <button
+      key={item}
+      onClick={() => setActiveTab(item)}
+      className={`w-full text-left rounded-lg px-4 py-3 font-medium transition ${
+        activeTab === item
+          ? "bg-cyan-500 text-slate-900"
+          : "text-slate-300 hover:bg-slate-800"
+      }`}
+    >
+      {item}
+    </button>
+  ))}
+</nav>
 
         <div className="mt-12 rounded-xl border border-slate-700 p-4">
           <p className="text-sm font-semibold">ChronoGraph AI</p>
@@ -58,7 +73,11 @@ useEffect(() => {
       </aside>
 
       <section className="min-w-0 flex-1 p-5 md:p-9">
-        <header className="flex flex-wrap items-center justify-between gap-4">
+
+  {activeTab === "Overview" && (
+    <>
+      <header className="flex flex-wrap items-center justify-between">
+
           <div>
             <p className="text-sm text-slate-500">Retail / Overview</p>
             <h2 className="mt-1 text-3xl font-bold">Business Overview</h2>
@@ -182,12 +201,15 @@ useEffect(() => {
   </p>
 )}
           </div>
-        </div>
+    </div>
 
-        <footer className="mt-8 text-center text-xs text-slate-400">
-          ChronoGraph © 2026 · AI-Powered Retail Historical Intelligence
-        </footer>
-      </section>
+    </>
+    )}
+
+    <footer className="mt-8 text-center text-xs text-slate-400">
+      ChronoGraph © 2026 · AI-Powered Retail Historical Intelligence
+    </footer>
+</section>
     </main>
   );
 }
