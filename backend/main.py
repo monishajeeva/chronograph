@@ -320,3 +320,47 @@ MONTHS = {
     "april": "2026-04",
     "may": "2026-05",
 }
+@app.get("/api/summary")
+def summary():
+    sales = pd.read_csv(DATA_DIR / "sales.csv")
+    events_df = pd.read_csv(DATA_DIR / "events.csv").fillna("")
+
+    months = sorted(sales["month"].unique())
+    latest = months[-1]
+    prev = months[-2]
+
+    latest_rev = int(sales[sales["month"] == latest]["revenue"].sum())
+    prev_rev = int(sales[sales["month"] == prev]["revenue"].sum())
+    change = round((latest_rev - prev_rev) / prev_rev * 100, 1)
+
+    return {
+        "total_revenue": int(sales["revenue"].sum()),
+        "total_units": int(sales["units_sold"].sum()),
+        "active_products": int(sales["product"].nunique()),
+        "inventory_alerts": int((events_df["type"] == "stock_out").sum()),
+        "latest_month": latest,
+        "latest_month_revenue": latest_rev,
+        "change_vs_previous_month": change,
+    }
+@app.get("/api/products")
+def products():
+    sales = pd.read_csv(DATA_DIR / "sales.csv")
+    events_df = pd.read_csv(DATA_DIR / "events.csv").fillna("")
+
+    result = []
+    for name, group in sales.groupby("product"):
+        by_month = group.sort_values("month")
+        best = by_month.loc[by_month["revenue"].idxmax()]
+        worst = by_month.loc[by_month["revenue"].idxmin()]
+        result.append(
+            {
+                "name": name,
+                "total_revenue": int(group["revenue"].sum()),
+                "total_units": int(group["units_sold"].sum()),
+                "best_month": best["month"],
+                "lowest_month": worst["month"],
+                "event_count": int((events_df["product"] == name).sum()),
+            }
+        )
+    result.sort(key=lambda x: x["total_revenue"], reverse=True)
+    return {"products": result}
