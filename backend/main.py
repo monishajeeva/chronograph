@@ -364,3 +364,21 @@ def products():
         )
     result.sort(key=lambda x: x["total_revenue"], reverse=True)
     return {"products": result}
+@app.get("/api/timeline")
+def timeline():
+    import csv
+    from pathlib import Path
+
+    path = Path(__file__).parent / "data" / "events.csv"
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+
+    if not rows:
+        return {"timeline": []}
+
+    date_col = next(c for c in rows[0] if "date" in c.lower())
+    months = {}
+    for row in sorted(rows, key=lambda r: r[date_col]):
+        months.setdefault(row[date_col][:7], []).append(row)
+
+    return {"timeline": [{"month": m, "events": e} for m, e in months.items()]}
