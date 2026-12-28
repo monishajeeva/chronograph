@@ -18,6 +18,7 @@ const events = [
 export default function Home() {
 const [analytics, setAnalytics] = useState<any>(null);
 const [apiEvents, setApiEvents] = useState<any[]>([]);
+const [eventsearch, setEventearch] = useState("");
 const [activeTab, setActiveTab] = useState("Overview");
 useEffect(() => {
   fetch("http://127.0.0.1:8000/api/analytics")
@@ -35,7 +36,11 @@ useEffect(() => {
   })
   .catch((error) => console.error(error));
 }, []);
-
+const filteredEvents = apiEvents.filter((event) =>
+  JSON.stringify(event)
+    .toLowerCase()
+    .includes(eventsearch.toLowerCase())
+);
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900 md:flex">
       <aside className="w-full bg-slate-950 p-6 text-white md:min-h-screen md:w-64">
@@ -180,9 +185,20 @@ useEffect(() => {
             </div>
             <span className="rounded-full bg-cyan-50 px-3 py-2 text-xs font-medium text-cyan-700">Sample data</span>
           </div>
-
+<div className="mb-4">
+  <input
+    type="text"
+    placeholder="Search events or products..."
+    value={eventsearch}
+    onChange={(e) => setEventearch(e.target.value)}
+    className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm outline-none focus:border-cyan-500"
+  />
+  <p className="mt-2 text-sm text-slate-500">
+    Showing {filteredEvents.length} events
+  </p>
+</div>
           <div className="mt-6 space-y-5">
-            {apiEvents.map((event) => (
+            {filteredEvents.map((event) => (
   <div key={event.title} className="flex gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md">
     <div className="mt-1 h-3 w-3 shrink-0 rounded-full bg-cyan-500" />
                 <div className="flex-1">
