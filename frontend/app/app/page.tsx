@@ -8,16 +8,28 @@ const stats = [
   { title: "Inventory Alerts", value: "18", change: "Needs attention", icon: "!" },
 ];
 
-const events = [
-  { date: "March 24", title: "Product stock-out", detail: "Popular products became unavailable", type: "Inventory" },
-  { date: "March 19", title: "Price change", detail: "Prices updated for selected products", type: "Pricing" },
-  { date: "March 12", title: "Supplier delay", detail: "A delivery arrived later than expected", type: "Supply" },
-  { date: "March 05", title: "Festival promotion", detail: "Special discounts launched", type: "Promotion" },
-];
-
 export default function Home() {
-const [analytics, setAnalytics] = useState<any>(null);
-const [apiEvents, setApiEvents] = useState<any[]>([]);
+const [analytics, setAnalytics] = useState<{
+  monthly_sales?: {
+    month?: string;
+    units: number;
+    total_sales: number;
+  }[];
+  top_products?: {
+    name: string;
+    total_revenue: number;
+    total_units: number;
+    best_month: string;
+    lowest_month: string;
+    event_count: number;
+  }[];
+} | null>(null);
+const [apiEvents, setApiEvents] = useState<{
+  date?: string;
+  title?: string;
+  detail?: string;
+  type?:string;
+}[]>([]);
 const [eventsearch, setEventearch] = useState("");
 const [activeTab, setActiveTab] = useState("Overview");
 useEffect(() => {
@@ -100,9 +112,9 @@ const filteredEvents = apiEvents.filter((event) =>
               </div>
               <h3 className="mt-5 text-2xl font-bold">
   {item.title === "Total Revenue"
-    ? `₹${(analytics?.monthly_sales?.reduce((sum: number, m: any) => sum + m.total_sales, 0) ?? 0).toLocaleString("en-IN")}`
+    ? `₹${(analytics?.monthly_sales?.reduce((sum: number, m) => sum + m.total_sales, 0) ?? 0).toLocaleString("en-IN")}`
     : item.title === "Total Orders"
-    ? (analytics?.monthly_sales?.reduce((sum: number, m: any) => sum + m.units, 0) ?? 0).toLocaleString("en-IN")
+    ? (analytics?.monthly_sales?.reduce((sum: number, m) => sum + m.units, 0) ?? 0).toLocaleString("en-IN")
     : item.value}
 </h3>
               <p className="mt-2 text-xs text-slate-500">{item.change}</p>
@@ -115,14 +127,10 @@ const filteredEvents = apiEvents.filter((event) =>
             <h3 className="text-lg font-bold">Sales Performance</h3>
             <p className="mt-1 text-sm text-slate-500">Illustrative monthly revenue data</p>
             <div className="mt-8 flex h-52 items-end justify-around gap-3 border-b border-slate-200 px-2">
-              {(analytics?.monthly_sales || []).map((item: any, i: number) => {
-  const maxSales = Math.max(
-    ...(analytics?.monthly_sales || []).map((x: any) => x.total_sales),
-    1
-  );
+             
+              {(analytics?.monthly_sales || []).map((item, i) => {
 
-  const height = (item.total_sales / maxSales) * 100;
-
+  const height = (item.total_sales / Math.max(1, ...((analytics?.monthly_sales || []).map(x => x.total_sales)))) * 100;
   return (
     <div key={i} className="flex h-full flex-1 items-end">
       <div
@@ -160,7 +168,7 @@ const filteredEvents = apiEvents.filter((event) =>
   </p>
 
   <div className="mt-5 space-y-4">
-    {(analytics?.top_products || []).map((product: any, i: number) => (
+    {(analytics?.top_products || []).map((product: { name: string; total_revenue: number }, i: number) => (
       <div
         key={product.name}
         className="flex items-center justify-between rounded-lg bg-slate-50 p-4"
@@ -171,7 +179,7 @@ const filteredEvents = apiEvents.filter((event) =>
         </div>
 
         <span className="font-bold text-slate-800">
-          ₹{product.sales.toLocaleString("en-IN")}
+          {product.total_revenue.toLocaleString("en-IN")}
         </span>
       </div>
     ))}
@@ -211,9 +219,11 @@ const filteredEvents = apiEvents.filter((event) =>
                 </div>
               </div>
             ))}
-          {apiEvents.length === 0 && (
+          {filteredEvents.length === 0 && (
   <p className="text-sm text-slate-500 text-center py-4">
-    No historical business events available.
+    {eventsearch
+  ? "No matching events found."
+  : "No historical business events available."}
   </p>
 )}
           </div>
