@@ -382,3 +382,18 @@ def timeline():
         months.setdefault(row[date_col][:7], []).append(row)
 
     return {"timeline": [{"month": m, "events": e} for m, e in months.items()]}
+@app.get("/api/search")
+def search_events(q: str = ""):
+    import csv
+    from pathlib import Path
+
+    path = Path(__file__).parent / "data" / "events.csv"
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+
+    word = q.strip().lower()
+    results = [
+        r for r in rows
+        if word and word in " ".join(str(v) for v in r.values()).lower()
+    ]
+    return {"query": q, "count": len(results), "results": results}
