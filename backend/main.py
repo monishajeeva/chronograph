@@ -397,3 +397,14 @@ def search_events(q: str = ""):
         if word and word in " ".join(str(v) for v in r.values()).lower()
     ]
     return {"query": q, "count": len(results), "results": results}
+@app.get("/api/event-types")
+def event_types():
+    import csv
+    from collections import Counter
+    from pathlib import Path
+
+    path = Path(__file__).parent / "data" / "events.csv"
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        counts = Counter(row["type"] for row in csv.DictReader(f))
+
+    return {"total": sum(counts.values()), "types": dict(counts)}
