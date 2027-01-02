@@ -408,3 +408,21 @@ def event_types():
         counts = Counter(row["type"] for row in csv.DictReader(f))
 
     return {"total": sum(counts.values()), "types": dict(counts)}
+@app.get("/api/suppliers")
+def suppliers():
+    import csv
+    from pathlib import Path
+
+    path = Path(__file__).parent / "data" / "events.csv"
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+
+    result = {}
+    for row in rows:
+        name = row["supplier"].strip()
+        if name:
+            result.setdefault(name, []).append(
+                {"date": row["date"], "type": row["type"], "title": row["title"]}
+            )
+
+    return {"suppliers": result}
